@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Medieval Item Roller</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Crimson+Pro:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#d4af37">
+
+  <!-- iOS PWA support -->
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <style>
+    /* Medieval Theme Styles */
+    body {
+      background: url('https://i.ibb.co/4Jhr7F6/parchment-bg.jpg') repeat;
+      background-size: cover;
+      font-family: 'Crimson Pro', serif;
+      color: #f5f0d7;
+      text-shadow: 1px 1px 2px #000;
+    }
+    h1, h2 {
+      font-family: 'Uncial Antiqua', cursive;
+      color: #d4af37;
+      text-align: center;
+      text-shadow: 2px 2px 5px #000;
+    }
+    #rollButton {
+      font-family: 'Uncial Antiqua', cursive;
+      font-size: 24px;
+      padding: 20px 40px;
+      background: linear-gradient(to bottom, #b00000, #600000);
+      border: 4px solid #d4af37;
+      border-radius: 12px;
+      color: #fff;
+      cursor: pointer;
+      display: block;
+      margin: 20px auto;
+      box-shadow: 0 0 20px #a00;
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+    #rollButton:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px #ff0000;
+    }
+    button {
+      font-family: 'Crimson Pro', serif;
+      background: #5c3a21;
+      color: #f5f0d7;
+      border: 2px solid #d4af37;
+      border-radius: 6px;
+      padding: 8px 14px;
+      cursor: pointer;
+      box-shadow: 0 0 8px #000 inset;
+      transition: background 0.2s;
+    }
+    button:hover { background: #70492c; }
+    #rollResult {
+      background: rgba(20, 10, 5, 0.9);
+      border: 3px solid #d4af37;
+      border-radius: 12px;
+      font-family: 'Uncial Antiqua', cursive;
+      font-size: 22px;
+      padding: 15px 25px;
+      max-width: 500px;
+      margin: 20px auto;
+      text-align: center;
+      box-shadow: 0 0 25px #000;
+    }
+    .inventory {
+      background: rgba(40, 20, 10, 0.9);
+      border: 3px solid #8b5a2b;
+      border-radius: 12px;
+      padding: 15px;
+      max-width: 1000px;
+      margin: 30px auto;
+      box-shadow: 0 0 20px #000 inset;
+    }
+    #inventoryList {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .inventory-item {
+      background: rgba(70, 40, 20, 0.8);
+      border: 2px solid #d4af37;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 14px;
+      text-align: center;
+      box-shadow: 0 0 6px #000 inset;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚔️ Medieval Item Roller ⚔️</h1>
+
+  <button id="rollButton">🎲 Roll Item</button>
+  <div id="rollResult"></div>
+
+  <div class="inventory">
+    <h2>Inventory</h2>
+    <div id="inventoryList"></div>
+    <p>Total RAP: <span id="totalRAP">0</span></p>
+  </div>
+
+  <script>
+    const items = [
+      { name: "Rusty Sword", rarity: "Common", value: 10 },
+      { name: "Iron Shield", rarity: "Uncommon", value: 50 },
+      { name: "Magic Staff", rarity: "Rare", value: 200 },
+      { name: "Dragon Egg", rarity: "Legendary", value: 5000 },
+      { name: "Halo", rarity: "Godly", value: 100000 }
+    ];
+
+    let inventory = JSON.parse(localStorage.getItem("inventory")) || [];
+    let totalRAP = inventory.reduce((sum, item) => sum + (item.value * item.count), 0);
+
+    const rollButton = document.getElementById("rollButton");
+    const resultDiv = document.getElementById("rollResult");
+    const inventoryList = document.getElementById("inventoryList");
+    const totalRAPDisplay = document.getElementById("totalRAP");
+
+    function saveInventory() {
+      localStorage.setItem("inventory", JSON.stringify(inventory));
+    }
+
+    function renderInventory() {
+      inventoryList.innerHTML = "";
+      inventory.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "inventory-item";
+        div.textContent = `${item.name} (${item.rarity}) x${item.count}`;
+        inventoryList.appendChild(div);
+      });
+      totalRAPDisplay.textContent = totalRAP;
+    }
+
+    function rollItem() {
+      const item = items[Math.floor(Math.random() * items.length)];
+      let invItem = inventory.find(i => i.name === item.name);
+      if (invItem) {
+        invItem.count++;
+      } else {
+        inventory.push({ ...item, count: 1 });
+      }
+      totalRAP += item.value;
+      saveInventory();
+      renderInventory();
+      resultDiv.textContent = `You rolled: ${item.name} (${item.rarity}) — RAP: ${item.value} | Total RAP: ${totalRAP}`;
+    }
+
+    rollButton.addEventListener("click", rollItem);
+    renderInventory();
+
+    // Register Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js")
+        .then(() => console.log("Service Worker Registered"));
+    }
+  </script>
+</body>
+</html>
